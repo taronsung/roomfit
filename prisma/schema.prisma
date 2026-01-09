@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model FurnitureProduct {
+  id              String   @id @default(cuid())
+  
+  source          String   @default("manual")
+  sourceProductId String?
+  canonicalUrl    String?  @unique
+  
+  name            String
+  nameKo          String?
+  brand           String?
+  description     String?
+  
+  category        String
+  subcategory     String?
+  tags            String?
+  
+  widthCm         Float?
+  heightCm        Float?
+  depthCm         Float?
+  
+  priceAmount     Float?
+  priceCurrency   String?  @default("KRW")
+  
+  thumbnailUrl    String?
+  modelUrl        String?
+  modelFormat     String?
+  
+  fingerprint     String?
+  
+  status          String   @default("active")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  images          FurnitureImage[]
+  
+  @@index([category])
+  @@index([source])
+  @@index([fingerprint])
+  @@index([status])
+}
+
+model FurnitureImage {
+  id              String   @id @default(cuid())
+  productId       String
+  product         FurnitureProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  imageUrl        String
+  imageType       String   @default("product")
+  isPrimary       Boolean  @default(false)
+  
+  width           Int?
+  height          Int?
+  
+  perceptualHash  String?
+  
+  position        Int      @default(0)
+  createdAt       DateTime @default(now())
+  
+  @@unique([productId, imageUrl])
+  @@index([productId])
+  @@index([perceptualHash])
+}
+
+model ScrapingJob {
+  id              String   @id @default(cuid())
+  
+  source          String
+  jobType         String
+  status          String   @default("queued")
+  
+  parameters      String?
+  
+  productsFound   Int      @default(0)
+  productsAdded   Int      @default(0)
+  duplicatesFound Int      @default(0)
+  
+  errorMessage    String?
+  
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime @default(now())
+  
+  @@index([status])
+  @@index([source])
+}
